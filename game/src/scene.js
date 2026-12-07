@@ -351,6 +351,22 @@ function paintSkyAndSea(ctx, rng) {
     ctx.fillStyle = i % 3 === 0 ? 'rgba(10,22,28,0.42)' : 'rgba(28,46,53,0.34)';
     ctx.fill();
   }
+  // Lighter cloud shoulders, where the storm thins.
+  for (let i = 0; i < 7; i++) {
+    const cx = range(rng, 80, 450);
+    const cy = range(rng, 96, 222);
+    const rx = range(rng, 30, 78);
+    ellipse(ctx, cx, cy, rx, range(rng, 6, 14));
+    ctx.fillStyle = 'rgba(176,190,180,0.10)';
+    ctx.fill();
+  }
+  // A moon-break far out over the water.
+  ctx.fillStyle = radial(ctx, 168, 214, 8, 130, [
+    [0, 'rgba(214,224,204,0.26)'],
+    [0.5, 'rgba(186,202,190,0.10)'],
+    [1, 'rgba(186,202,190,0)'],
+  ]);
+  ctx.fillRect(60, 80, 320, 260);
   // A torn band of light under the cloud deck.
   ctx.fillStyle = linear(ctx, 0, 232, 0, 338, [
     [0, 'rgba(178,190,170,0)'],
@@ -411,9 +427,45 @@ function paintSkyAndSea(ctx, rng) {
     ctx.stroke();
   }
 
+  // Black rocks under the near sill, and the surf breaking on them.
+  ctx.beginPath();
+  ctx.moveTo(60, 414);
+  ctx.lineTo(64, 396);
+  ctx.lineTo(84, 402);
+  ctx.lineTo(96, 386);
+  ctx.lineTo(114, 398);
+  ctx.lineTo(132, 388);
+  ctx.lineTo(148, 402);
+  ctx.lineTo(168, 392);
+  ctx.lineTo(182, 414);
+  ctx.closePath();
+  ctx.fillStyle = '#041015';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(210, 414);
+  ctx.lineTo(216, 400);
+  ctx.lineTo(232, 406);
+  ctx.lineTo(244, 396);
+  ctx.lineTo(258, 407);
+  ctx.lineTo(272, 414);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(4,16,21,0.9)';
+  ctx.fill();
+  for (let i = 0; i < 9; i++) {
+    const x = range(rng, 70, 270);
+    const y = range(rng, 396, 409);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 5, y - 5, x + 11, y - 1);
+    ctx.strokeStyle = 'rgba(222,232,216,0.5)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+
   // The Mercy, low in the weather, three lamps showing.
   ctx.save();
   ctx.translate(382, 322);
+  ctx.scale(1.15, 1.15);
   ctx.beginPath();
   ctx.moveTo(-30, 6);
   ctx.lineTo(30, 6);
@@ -681,6 +733,12 @@ function paintLens(ctx, lit) {
   ctx.fillStyle = radial(ctx, cx - 22, cy - 42, 10, 160, [
     [0, 'rgba(186,214,210,0.30)'],
     [1, 'rgba(10,30,34,0)'],
+  ]);
+  ctx.fillRect(cx - drumR, top, drumR * 2, bottom - top + 20);
+  // A warm caustic from the lantern, caught deep in the prism.
+  ctx.fillStyle = radial(ctx, cx + 16, cy + 18, 4, 96, [
+    [0, 'rgba(255,226,170,0.12)'],
+    [1, 'rgba(255,226,170,0)'],
   ]);
   ctx.fillRect(cx - drumR, top, drumR * 2, bottom - top + 20);
 
@@ -1255,13 +1313,14 @@ function paintKeeper(ctx, lit, t) {
   ctx.fillStyle = '#5a3a24';
   ctx.fill();
 
-  // Right arm reaching out to the lantern.
+  // Right arm reaching out to the lantern, bent at the elbow.
   ctx.beginPath();
   ctx.moveTo(666, 312);
-  ctx.bezierCurveTo(686, 340, 708, 396, 718, 434);
-  ctx.bezierCurveTo(720, 446, 732, 450, 737, 442);
-  ctx.bezierCurveTo(732, 430, 724, 406, 717, 384);
-  ctx.bezierCurveTo(707, 352, 693, 324, 680, 312);
+  ctx.bezierCurveTo(682, 330, 698, 360, 704, 388);
+  ctx.bezierCurveTo(708, 414, 714, 432, 720, 440);
+  ctx.bezierCurveTo(724, 448, 733, 448, 736, 440);
+  ctx.bezierCurveTo(730, 426, 724, 406, 719, 384);
+  ctx.bezierCurveTo(712, 352, 694, 324, 680, 312);
   ctx.closePath();
   ctx.fillStyle = linear(ctx, 656, 0, 738, 0, [
     [0, '#c08c32'],
@@ -1271,17 +1330,17 @@ function paintKeeper(ctx, lit, t) {
   ctx.fill();
   ctx.beginPath();
   ctx.moveTo(680, 320);
-  ctx.bezierCurveTo(696, 352, 712, 404, 722, 434);
-  ctx.strokeStyle = 'rgba(48,30,10,0.35)';
-  ctx.lineWidth = 1.4;
+  ctx.bezierCurveTo(694, 350, 710, 400, 722, 434);
+  ctx.strokeStyle = 'rgba(48,30,10,0.38)';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
-  ellipse(ctx, 731, 443, 10, 9);
+  ellipse(ctx, 730, 443, 10, 9);
   ctx.fillStyle = '#5a3a24';
   ctx.fill();
   // Fingers around the bail.
   ctx.beginPath();
-  ctx.moveTo(724, 438);
-  ctx.quadraticCurveTo(730, 436, 732, 442);
+  ctx.moveTo(724, 439);
+  ctx.quadraticCurveTo(730, 437, 732, 443);
   ctx.strokeStyle = 'rgba(90,56,38,0.7)';
   ctx.lineWidth = 1.4;
   ctx.stroke();
@@ -1426,6 +1485,20 @@ function paintKeeper(ctx, lit, t) {
     ctx.stroke();
   }
 
+  // A center-back seam and the split hem below it.
+  ctx.beginPath();
+  ctx.moveTo(640, 332);
+  ctx.quadraticCurveTo(642, 410, 640, 470);
+  ctx.strokeStyle = 'rgba(54,34,12,0.28)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(641, 333);
+  ctx.quadraticCurveTo(643, 410, 641, 468);
+  ctx.strokeStyle = 'rgba(255,225,164,0.12)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
   // Warm rim on the coat's right edge, cool rim on the left.
   ctx.beginPath();
   ctx.moveTo(676, 318);
@@ -1541,6 +1614,14 @@ export function paintBeam(ctx, t) {
     [1, 'rgba(255,217,160,0)'],
   ]);
   ctx.fillRect(30, 50, 460, 400);
+
+  // The stone arch takes the light.
+  ctx.save();
+  windowArch(ctx);
+  ctx.strokeStyle = `rgba(255,230,176,${0.32 * flicker})`;
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.restore();
 
   // The Mercy's lamps answer.
   for (const [lx, ly, r] of [[362, 318, 2.4], [382, 306, 2.8], [402, 318, 2.4]]) {
