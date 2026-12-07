@@ -2,6 +2,7 @@
 // Fresnel lens, the keeper, the chest, the logbook desk and the beam.
 // Everything is drawn with canvas gradients, never bitmap assets.
 import { makeRng, range } from './rng.js';
+import { ellipse, linear, radial, rounded, windowArch, windowGlass } from './brush.js';
 
 const W = 1280;
 const H = 720;
@@ -29,52 +30,6 @@ const COL = {
   woodHi: '#6b452a',
   iron: '#1d2a2d',
 };
-
-// ---------------------------------------------------------------- helpers
-
-function linear(ctx, x0, y0, x1, y1, stops) {
-  const g = ctx.createLinearGradient(x0, y0, x1, y1);
-  for (const [at, color] of stops) g.addColorStop(at, color);
-  return g;
-}
-
-function radial(ctx, x, y, r0, r1, stops) {
-  const g = ctx.createRadialGradient(x, y, r0, x, y, r1);
-  for (const [at, color] of stops) g.addColorStop(at, color);
-  return g;
-}
-
-function rounded(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-}
-
-function ellipse(ctx, x, y, rx, ry) {
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-}
-
-// The arched storm window's glass opening, shared by the painter and the rain.
-export function windowArch(ctx) {
-  ctx.beginPath();
-  ctx.moveTo(86, 408);
-  ctx.lineTo(86, 300);
-  ctx.bezierCurveTo(86, 152, 178, 66, 270, 66);
-  ctx.bezierCurveTo(362, 66, 454, 152, 454, 300);
-  ctx.lineTo(454, 408);
-  ctx.closePath();
-}
-
-// The same arch inset past the frame's inner edge: rain stays on the glass.
-export function windowGlass(ctx) {
-  ctx.beginPath();
-  ctx.moveTo(102, 402);
-  ctx.lineTo(102, 302);
-  ctx.bezierCurveTo(102, 164, 186, 84, 270, 84);
-  ctx.bezierCurveTo(354, 84, 438, 164, 438, 302);
-  ctx.lineTo(438, 402);
-  ctx.closePath();
-}
 
 // ---------------------------------------------------------------- the wall
 
@@ -202,6 +157,69 @@ function paintWall(ctx, seed) {
     ctx.lineWidth = range(rng, 2, 7);
     ctx.stroke();
   }
+
+  // A framed chart of the approaches, pinned beside the desk: the Mercy's
+  // course, the rocks, and the lamp that has to answer for them.
+  ctx.save();
+  ctx.translate(1094, 196);
+  ctx.rotate(-0.015);
+  // Shadow and frame.
+  ctx.fillStyle = 'rgba(2,8,10,0.45)';
+  rounded(ctx, -62, -46, 128, 96, 3);
+  ctx.fill();
+  rounded(ctx, -66, -50, 128, 96, 3);
+  ctx.fillStyle = linear(ctx, -66, -50, 62, 46, [
+    [0, '#2a1a0e'],
+    [0.5, '#5a3a22'],
+    [1, '#1d1108'],
+  ]);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(224,176,106,0.35)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  // Paper.
+  rounded(ctx, -56, -40, 108, 76, 1);
+  ctx.fillStyle = linear(ctx, 0, -40, 0, 36, [
+    [0, '#d8c9a4'],
+    [0.7, '#c3b28a'],
+    [1, '#a8956e'],
+  ]);
+  ctx.fill();
+  // A worn fold and the coastline.
+  ctx.beginPath();
+  ctx.moveTo(-56, -6);
+  ctx.lineTo(52, -8);
+  ctx.strokeStyle = 'rgba(90,64,38,0.28)';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-48, 10);
+  ctx.bezierCurveTo(-24, -2, -8, 18, 10, 6);
+  ctx.bezierCurveTo(24, -4, 34, 14, 50, 8);
+  ctx.strokeStyle = 'rgba(54,36,20,0.75)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  // Soundings and the marked reef.
+  for (const [x, y] of [[-38, -18], [-14, -26], [16, -20], [38, -30], [-30, 24], [4, 26], [30, 22]]) {
+    ctx.beginPath();
+    ctx.arc(x, y, 1.2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(54,36,20,0.6)';
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.moveTo(20, 10);
+  ctx.lineTo(28, 18);
+  ctx.moveTo(28, 10);
+  ctx.lineTo(20, 18);
+  ctx.strokeStyle = 'rgba(150,58,40,0.8)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  // The lamp, a small brass pin.
+  ctx.beginPath();
+  ctx.arc(-46, 12, 2.4, 0, Math.PI * 2);
+  ctx.fillStyle = '#d3a05a';
+  ctx.fill();
+  ctx.restore();
 
   // A brass tide clock on the wall, quietly keeping time.
   ctx.save();
