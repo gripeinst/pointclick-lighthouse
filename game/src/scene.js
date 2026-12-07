@@ -286,8 +286,8 @@ function paintFloor(ctx, lit) {
   ctx.restore();
 
   // Wet sheen: a soft warm pool under the lantern and the lens.
-  ctx.fillStyle = radial(ctx, 700, 588, 6, 120, [
-    [0, `rgba(242,180,92,${lit ? 0.22 : 0.12})`],
+  ctx.fillStyle = radial(ctx, 700, 588, 6, 150, [
+    [0, `rgba(242,180,92,${lit ? 0.26 : 0.2})`],
     [1, 'rgba(242,180,92,0)'],
   ]);
   ctx.fillRect(560, 530, 320, 170);
@@ -298,8 +298,8 @@ function paintFloor(ctx, lit) {
   ctx.fillRect(620, 520, 440, 200);
 
   // A cool wash from the window on the near boards, balancing the lantern.
-  ctx.fillStyle = radial(ctx, 260, 600, 10, 220, [
-    [0, 'rgba(150,184,191,0.10)'],
+  ctx.fillStyle = radial(ctx, 260, 600, 10, 240, [
+    [0, 'rgba(150,184,191,0.14)'],
     [1, 'rgba(150,184,191,0)'],
   ]);
   ctx.fillRect(20, 530, 500, 190);
@@ -1668,6 +1668,29 @@ function paintKeeper(ctx, lit, t) {
     ctx.fillStyle = linear(ctx, 578, 0, 704, 0, [
       [0, 'rgba(8,24,30,0.24)'],
       [0.55, 'rgba(8,24,30,0)'],
+    ]);
+    ctx.fillRect(560, 280, 200, 240);
+    ctx.restore();
+  } else {
+    // With the great lamp dark, the lantern in his hand is the only warm thing.
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(604, 300);
+    ctx.lineTo(678, 300);
+    ctx.bezierCurveTo(694, 380, 700, 440, 700, 492);
+    ctx.lineTo(588, 492);
+    ctx.bezierCurveTo(590, 430, 596, 370, 604, 300);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = radial(ctx, 742, 472, 10, 175, [
+      [0, 'rgba(255,206,132,0.2)'],
+      [0.5, 'rgba(255,206,132,0.08)'],
+      [1, 'rgba(255,206,132,0)'],
+    ]);
+    ctx.fillRect(560, 280, 200, 240);
+    ctx.fillStyle = linear(ctx, 578, 0, 704, 0, [
+      [0, 'rgba(8,24,30,0.18)'],
+      [0.6, 'rgba(8,24,30,0)'],
     ]);
     ctx.fillRect(560, 280, 200, 240);
     ctx.restore();
