@@ -95,15 +95,39 @@ function paintWall(ctx, seed) {
   ]);
   ctx.fillRect(0, 0, W, 570);
   ctx.fillStyle = radial(ctx, 700, 500, 30, 420, [
-    [0, 'rgba(242,180,92,0.13)'],
+    [0, 'rgba(242,180,92,0.19)'],
     [1, 'rgba(242,180,92,0)'],
   ]);
   ctx.fillRect(0, 0, W, 570);
+  ctx.fillStyle = radial(ctx, 760, 350, 30, 300, [
+    [0, 'rgba(255,214,150,0.10)'],
+    [1, 'rgba(255,214,150,0)'],
+  ]);
+  ctx.fillRect(420, 40, 680, 520);
   ctx.fillStyle = radial(ctx, 1230, 120, 30, 520, [
     [0, 'rgba(2,8,10,0.55)'],
     [1, 'rgba(2,8,10,0)'],
   ]);
   ctx.fillRect(0, 0, W, 570);
+
+  // Broad wet-stone blotches, so the wall breathes like paint, not a gradient.
+  for (let i = 0; i < 14; i++) {
+    const x = range(rng, 20, W - 20);
+    const y = range(rng, 40, 540);
+    const rx = range(rng, 70, 220);
+    const ry = range(rng, 42, 130);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, ry / rx);
+    ctx.fillStyle = radial(ctx, 0, 0, 4, rx, [
+      [0, i % 3 === 0 ? 'rgba(130,96,52,0.06)' : 'rgba(44,86,92,0.09)'],
+      [1, 'rgba(0,0,0,0)'],
+    ]);
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 
   // Curved stone courses: horizontal arcs with staggered joints.
   for (let row = 0; row < 10; row++) {
@@ -255,6 +279,13 @@ function paintFloor(ctx, lit) {
   ]);
   ctx.fillRect(620, 520, 440, 200);
 
+  // A cool wash from the window on the near boards, balancing the lantern.
+  ctx.fillStyle = radial(ctx, 260, 600, 10, 220, [
+    [0, 'rgba(150,184,191,0.10)'],
+    [1, 'rgba(150,184,191,0)'],
+  ]);
+  ctx.fillRect(20, 530, 500, 190);
+
   // A coil of tarred rope in the near left corner.
   const rng = makeRng(727);
   ctx.save();
@@ -327,6 +358,20 @@ function paintSkyAndSea(ctx, rng) {
     [1, 'rgba(198,205,182,0.34)'],
   ]);
   ctx.fillRect(60, 232, 420, 108);
+
+  // A far-off flicker inside the storm, more felt than seen.
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(318, 96);
+  ctx.lineTo(342, 138);
+  ctx.lineTo(330, 142);
+  ctx.lineTo(356, 188);
+  ctx.strokeStyle = 'rgba(214,232,226,0.28)';
+  ctx.lineWidth = 2;
+  ctx.shadowColor = 'rgba(198,226,228,0.6)';
+  ctx.shadowBlur = 12;
+  ctx.stroke();
+  ctx.restore();
 
   // Sea.
   ctx.fillStyle = linear(ctx, 0, 328, 0, 412, [
@@ -587,17 +632,17 @@ function paintLens(ctx, lit) {
   // bullseye lens at its heart.
   const top = 244;
   const bottom = 432;
-  const drumR = 74;
+  const drumR = 66;
 
   // Top cap and finial.
-  rounded(ctx, cx - 72, 226, 144, 20, 7);
+  rounded(ctx, cx - 64, 226, 128, 20, 7);
   ctx.fillStyle = linear(ctx, cx - 72, 0, cx + 72, 0, [
     [0, '#4a3018'],
     [0.5, '#d3a05a'],
     [1, '#3e2914'],
   ]);
   ctx.fill();
-  rounded(ctx, cx - 54, 216, 108, 13, 5);
+  rounded(ctx, cx - 48, 216, 96, 13, 5);
   ctx.fillStyle = '#8a6234';
   ctx.fill();
   ellipse(ctx, cx, 214, 9, 6);
@@ -661,7 +706,7 @@ function paintLens(ctx, lit) {
   }
 
   // Bullseye: concentric prism rings around dark glass.
-  const eyeR = 46;
+  const eyeR = 42;
   for (let i = 4; i >= 1; i--) {
     ellipse(ctx, cx, cy, (eyeR * i) / 4 + 2, (eyeR * i) / 4 + 2);
     ctx.strokeStyle = i === 4 ? 'rgba(224,176,106,0.6)' : 'rgba(170,210,206,0.26)';
@@ -691,20 +736,20 @@ function paintLens(ctx, lit) {
 
   // Brass side posts and bottom ring.
   for (const side of [-1, 1]) {
-    rounded(ctx, cx + side * 82 - 7, top - 4, 14, bottom - top + 14, 5);
-    ctx.fillStyle = linear(ctx, cx + side * 82 - 7, 0, cx + side * 82 + 7, 0, [
+    rounded(ctx, cx + side * 72 - 7, top - 4, 14, bottom - top + 14, 5);
+    ctx.fillStyle = linear(ctx, cx + side * 72 - 7, 0, cx + side * 72 + 7, 0, [
       [0, '#5d3d1f'],
       [0.5, '#e0b06a'],
       [1, '#4a3018'],
     ]);
     ctx.fill();
     for (let i = 0; i < 5; i++) {
-      ellipse(ctx, cx + side * 82, top + 18 + i * 40, 2.4, 2.4);
+      ellipse(ctx, cx + side * 72, top + 18 + i * 40, 2.4, 2.4);
       ctx.fillStyle = 'rgba(40,24,10,0.75)';
       ctx.fill();
     }
   }
-  rounded(ctx, cx - 82, bottom - 6, 164, 20, 6);
+  rounded(ctx, cx - 72, bottom - 6, 144, 20, 6);
   ctx.fillStyle = linear(ctx, cx - 82, 0, cx + 82, 0, [
     [0, '#523719'],
     [0.5, '#d3a05a'],
@@ -1162,6 +1207,20 @@ function paintKeeper(ctx, lit, t) {
     ctx.stroke();
   }
 
+  // Shoulder yoke: a rain cape's seam across the back.
+  ctx.beginPath();
+  ctx.moveTo(610, 322);
+  ctx.bezierCurveTo(624, 332, 656, 332, 670, 318);
+  ctx.strokeStyle = 'rgba(54,34,12,0.35)';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(610, 325);
+  ctx.bezierCurveTo(624, 335, 656, 335, 670, 321);
+  ctx.strokeStyle = 'rgba(255,225,164,0.18)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
   // Belt and brass buckle.
   rounded(ctx, 598, 400, 90, 11, 4);
   ctx.fillStyle = '#3d2815';
@@ -1173,27 +1232,26 @@ function paintKeeper(ctx, lit, t) {
   ctx.fillStyle = 'rgba(224,176,106,0.25)';
   ctx.fillRect(640, 400, 7, 11);
 
-  // Left arm hanging by the window side.
+  // Left arm hanging by the window side, outside the coat's line.
   ctx.beginPath();
-  ctx.moveTo(608, 314);
-  ctx.bezierCurveTo(596, 346, 590, 392, 588, 436);
-  ctx.bezierCurveTo(588, 446, 598, 450, 602, 440);
-  ctx.bezierCurveTo(610, 398, 616, 358, 626, 322);
+  ctx.moveTo(612, 316);
+  ctx.bezierCurveTo(600, 348, 594, 394, 592, 438);
+  ctx.bezierCurveTo(592, 448, 602, 452, 606, 442);
+  ctx.bezierCurveTo(612, 400, 618, 358, 628, 322);
   ctx.closePath();
-  ctx.fillStyle = linear(ctx, 584, 0, 626, 0, [
-    [0, '#7d5620'],
-    [0.6, '#b38131'],
+  ctx.fillStyle = linear(ctx, 586, 0, 628, 0, [
+    [0, '#8a5f22'],
+    [0.55, '#a87528'],
     [1, '#c99639'],
   ]);
   ctx.fill();
-  // A dark seam where the sleeve leaves the coat.
   ctx.beginPath();
-  ctx.moveTo(610, 322);
-  ctx.bezierCurveTo(602, 360, 598, 404, 597, 436);
-  ctx.strokeStyle = 'rgba(48,30,10,0.35)';
-  ctx.lineWidth = 1.4;
+  ctx.moveTo(614, 322);
+  ctx.bezierCurveTo(606, 360, 602, 404, 601, 438);
+  ctx.strokeStyle = 'rgba(48,30,10,0.4)';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
-  ellipse(ctx, 590, 448, 8, 9);
+  ellipse(ctx, 594, 449, 8, 9);
   ctx.fillStyle = '#5a3a24';
   ctx.fill();
 
@@ -1308,17 +1366,17 @@ function paintKeeper(ctx, lit, t) {
   ctx.save();
   ctx.translate(730, 484);
   // The lantern's pool on the wet boards.
-  ctx.fillStyle = radial(ctx, 0, 62, 4, 130, [
-    [0, 'rgba(242,180,92,0.22)'],
+  ctx.fillStyle = radial(ctx, 0, 62, 4, 140, [
+    [0, 'rgba(242,180,92,0.3)'],
     [1, 'rgba(242,180,92,0)'],
   ]);
-  ctx.fillRect(-140, -20, 280, 160);
-  ctx.fillStyle = radial(ctx, 0, 10, 4, 128, [
-    [0, `rgba(255,217,160,${lit ? 0.42 : 0.36})`],
-    [0.45, 'rgba(242,180,92,0.16)'],
+  ctx.fillRect(-150, -20, 300, 170);
+  ctx.fillStyle = radial(ctx, 0, 10, 4, 150, [
+    [0, `rgba(255,217,160,${lit ? 0.5 : 0.44})`],
+    [0.45, 'rgba(242,180,92,0.18)'],
     [1, 'rgba(242,180,92,0)'],
   ]);
-  ctx.fillRect(-128, -110, 256, 240);
+  ctx.fillRect(-150, -120, 300, 270);
   // Bail handle up to the hand.
   ctx.beginPath();
   ctx.arc(0, -40, 12, Math.PI * 0.9, Math.PI * 2.1);
@@ -1354,6 +1412,19 @@ function paintKeeper(ctx, lit, t) {
   ctx.fillStyle = '#2a1c10';
   ctx.fill();
   ctx.restore();
+
+  // Brushwork on the oilskin: short warm and cold strokes, never a flat fill.
+  for (let i = 0; i < 16; i++) {
+    const x = range(rng, 594, 700);
+    const y = range(rng, 316, 486);
+    const len = range(rng, 8, 26);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + len * 0.45, y - range(rng, 1, 4), x + len, y + range(rng, -2, 2));
+    ctx.strokeStyle = i % 3 === 0 ? 'rgba(255,235,180,0.10)' : 'rgba(64,42,14,0.12)';
+    ctx.lineWidth = range(rng, 1.4, 3.6);
+    ctx.stroke();
+  }
 
   // Warm rim on the coat's right edge, cool rim on the left.
   ctx.beginPath();
@@ -1585,3 +1656,4 @@ export function paintKeeperInto(ctx, state, t) {
 
 export const VIEW = { width: W, height: H };
 export { COL };
+

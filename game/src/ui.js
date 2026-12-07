@@ -134,30 +134,30 @@ export function drawHandCursor(ctx, x, y, t) {
   const hand = new Path2D();
   hand.addPath(
     new Path2D(
-      'M-3,-27 L4,-27 A3.5,3.5 0 0 1 7.5,-23.5 L7.5,-3 L-6.5,-3 L-6.5,-23.5 A3.5,3.5 0 0 1 -3,-27 Z',
+      'M-2,-31 L4,-31 A3,3 0 0 1 7,-28 L7,-4 L-5,-4 L-5,-28 A3,3 0 0 1 -2,-31 Z',
     ),
   );
   hand.addPath(
     new Path2D(
-      'M-8,-4 L12,-4 A5,5 0 0 1 17,1 L17,11 A7,7 0 0 1 10,18 L-2,18 A7,7 0 0 1 -9,11 L-9,1 A5,5 0 0 1 -8,-4 Z',
+      'M-8,-5 L13,-5 A5,5 0 0 1 18,0 L18,10 A7,7 0 0 1 11,17 L-1,17 A7,7 0 0 1 -8,10 L-8,0 A5,5 0 0 1 -8,-5 Z',
     ),
   );
   const thumb = new Path2D();
-  thumb.ellipse(-12, 4, 5, 9, -0.55, 0, Math.PI * 2);
+  thumb.ellipse(-11, 3, 5, 9, -0.6, 0, Math.PI * 2);
   hand.addPath(thumb);
 
   ctx.lineJoin = 'round';
   ctx.strokeStyle = 'rgba(4,13,17,0.92)';
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 4.6;
   ctx.stroke(hand);
   ctx.fillStyle = '#f7f0e2';
   ctx.fill(hand);
 
   // Knuckle creases.
   ctx.beginPath();
-  ctx.moveTo(0, 2);
+  ctx.moveTo(0, 3);
   ctx.lineTo(0, 12);
-  ctx.moveTo(6, 3);
+  ctx.moveTo(6, 4);
   ctx.lineTo(6, 12);
   ctx.strokeStyle = 'rgba(4,13,17,0.22)';
   ctx.lineWidth = 1;

@@ -42,6 +42,7 @@ export function applyShot(state, name) {
     state.selected = null;
     state.hover = null;
     state.banner = 1;
+    state.notes = ['chest', 'logbook', 'oiled', 'lit'];
     state.dialogue = { speaker: 'KEEPER', text: "The Mercy sees us. She's turning for the harbour." };
     state.hint = 'The light holds. Press R to begin the night again.';
     return state;
