@@ -1145,23 +1145,65 @@ function paintChest(ctx, open) {
 
   // The open mouth of the chest, empty but still warm.
   if (open) {
-    ellipse(ctx, 0, bodyTop, bodyW / 2 - 4, 18);
-    ctx.fillStyle = radial(ctx, 0, bodyTop + 2, 4, 96, [
-      [0, 'rgba(255,207,122,0.42)'],
-      [0.55, 'rgba(120,76,30,0.35)'],
-      [1, 'rgba(12,7,3,0.9)'],
+    const rimRx = bodyW / 2 - 4;
+    const rimRy = 18;
+    // Inner walls, lit from above and warm at the back.
+    ellipse(ctx, 0, bodyTop, rimRx, rimRy);
+    ctx.fillStyle = linear(ctx, 0, bodyTop - rimRy, 0, bodyTop + rimRy, [
+      [0, '#3a2412'],
+      [0.45, '#241509'],
+      [1, '#120a05'],
     ]);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(224,176,106,0.55)';
+
+    ctx.save();
+    ellipse(ctx, 0, bodyTop, rimRx, rimRy);
+    ctx.clip();
+    // A warm patch on the far wall, thrown down from the lantern.
+    ctx.fillStyle = radial(ctx, -12, bodyTop - 14, 4, 82, [
+      [0, 'rgba(255,207,122,0.5)'],
+      [0.5, 'rgba(168,106,48,0.28)'],
+      [1, 'rgba(20,12,6,0)'],
+    ]);
+    ctx.fillRect(-rimRx, bodyTop - rimRy, rimRx * 2, rimRy * 2);
+    // The chest floor, sunk a hand's depth below the rim.
+    ellipse(ctx, 0, bodyTop + 8, rimRx - 13, rimRy - 6);
+    ctx.fillStyle = linear(ctx, 0, bodyTop - 2, 0, bodyTop + 16, [
+      [0, '#241509'],
+      [1, '#0d0704'],
+    ]);
+    ctx.fill();
+    // Two hollows where the matchbox and the oil can lay.
+    for (const [hx, hy, hr] of [[-34, bodyTop + 5, 15], [34, bodyTop + 6, 18]]) {
+      ellipse(ctx, hx, hy, hr, hr * 0.42);
+      ctx.fillStyle = 'rgba(4,2,1,0.45)';
+      ctx.fill();
+    }
+    // A folded square of sailcloth left behind.
+    ctx.beginPath();
+    ctx.moveTo(-62, bodyTop + 6);
+    ctx.quadraticCurveTo(-40, bodyTop - 4, -14, bodyTop + 4);
+    ctx.quadraticCurveTo(-34, bodyTop + 12, -62, bodyTop + 6);
+    ctx.fillStyle = 'rgba(206,192,158,0.22)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-58, bodyTop + 5.5);
+    ctx.quadraticCurveTo(-38, bodyTop - 1, -20, bodyTop + 4);
+    ctx.strokeStyle = 'rgba(236,222,186,0.16)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+
+    // The brass lip, brightest at the near edge.
+    ellipse(ctx, 0, bodyTop, rimRx, rimRy);
+    ctx.strokeStyle = 'rgba(224,176,106,0.5)';
     ctx.lineWidth = 2;
     ctx.stroke();
-    // A folded scrap of cloth left behind.
     ctx.beginPath();
-    ctx.moveTo(-34, bodyTop + 2);
-    ctx.quadraticCurveTo(-18, bodyTop - 6, 2, bodyTop + 2);
-    ctx.quadraticCurveTo(-14, bodyTop + 8, -34, bodyTop + 2);
-    ctx.fillStyle = 'rgba(232,220,192,0.28)';
-    ctx.fill();
+    ctx.ellipse(0, bodyTop, rimRx, rimRy, 0, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.strokeStyle = 'rgba(255,225,170,0.4)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
   } else {
     // Shut lid.
     rounded(ctx, -bodyW / 2, bodyTop - 30, bodyW, 38, 8);
@@ -1283,6 +1325,35 @@ function paintKeeper(ctx, lit, t) {
     ctx.stroke();
   }
 
+  // A short oilskin cape over the shoulders: the second layer of the silhouette.
+  ctx.beginPath();
+  ctx.moveTo(608, 304);
+  ctx.bezierCurveTo(624, 296, 658, 296, 674, 304);
+  ctx.bezierCurveTo(682, 322, 686, 342, 684, 356);
+  ctx.quadraticCurveTo(644, 370, 604, 356);
+  ctx.bezierCurveTo(600, 340, 602, 320, 608, 304);
+  ctx.closePath();
+  ctx.fillStyle = linear(ctx, 598, 300, 692, 362, [
+    [0, '#8a5f22'],
+    [0.45, '#c08c32'],
+    [0.8, '#e0b06a'],
+    [1, '#a87528'],
+  ]);
+  ctx.fill();
+  // The cape's hem and a wet catch-light along it.
+  ctx.beginPath();
+  ctx.moveTo(604, 356);
+  ctx.quadraticCurveTo(644, 370, 684, 356);
+  ctx.strokeStyle = 'rgba(54,34,12,0.5)';
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(606, 359);
+  ctx.quadraticCurveTo(644, 373, 682, 359);
+  ctx.strokeStyle = 'rgba(255,225,164,0.22)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
   // Shoulder yoke: a rain cape's seam across the back.
   ctx.beginPath();
   ctx.moveTo(610, 322);
@@ -1379,40 +1450,56 @@ function paintKeeper(ctx, lit, t) {
   ctx.fill();
   // The hood's opening, turned to the lens.
   ctx.beginPath();
-  ctx.moveTo(644, 240);
-  ctx.bezierCurveTo(656, 238, 663, 246, 664, 258);
-  ctx.bezierCurveTo(665, 272, 661, 286, 653, 292);
-  ctx.bezierCurveTo(646, 296, 640, 290, 639, 280);
-  ctx.bezierCurveTo(637, 264, 638, 248, 644, 240);
+  ctx.moveTo(642, 238);
+  ctx.bezierCurveTo(656, 236, 665, 246, 667, 258);
+  ctx.bezierCurveTo(668, 270, 666, 282, 661, 290);
+  ctx.bezierCurveTo(654, 296, 644, 296, 638, 288);
+  ctx.bezierCurveTo(634, 274, 635, 252, 642, 238);
   ctx.closePath();
-  ctx.fillStyle = linear(ctx, 638, 240, 666, 294, [
+  ctx.fillStyle = linear(ctx, 636, 238, 668, 294, [
     [0, '#2b1c10'],
     [1, '#0f0905'],
   ]);
   ctx.fill();
-  // A warm cheek, jaw and the smallest profile at the edge of the light.
+  // A warm profile at the edge of the light: forehead, nose, lips, chin.
   ctx.beginPath();
-  ctx.moveTo(650, 248);
-  ctx.bezierCurveTo(660, 248, 665, 256, 665, 268);
-  ctx.bezierCurveTo(665, 280, 660, 290, 652, 293);
-  ctx.bezierCurveTo(646, 290, 645, 280, 646, 268);
+  ctx.moveTo(650, 246);
+  ctx.bezierCurveTo(658, 244, 662, 250, 663, 258);
+  ctx.quadraticCurveTo(665, 263, 669, 268);
+  ctx.quadraticCurveTo(665, 272, 663, 273);
+  ctx.quadraticCurveTo(666, 277, 663, 280);
+  ctx.quadraticCurveTo(664, 285, 660, 289);
+  ctx.quadraticCurveTo(655, 293, 651, 292);
+  ctx.bezierCurveTo(646, 288, 645, 276, 646, 264);
   ctx.closePath();
-  ctx.fillStyle = linear(ctx, 646, 248, 666, 294, [
+  ctx.fillStyle = linear(ctx, 646, 246, 669, 294, [
     [0, '#3a2517'],
-    [0.45, '#b07a52'],
-    [1, '#6b442e'],
+    [0.42, '#b07a52'],
+    [0.8, '#8a5c3c'],
+    [1, '#5a3a26'],
   ]);
   ctx.fill();
-  // Brow and nose, turned toward the lens.
+  // Brow, eye shadow, nostril and the line of the mouth.
   ctx.beginPath();
-  ctx.moveTo(652, 258);
-  ctx.quadraticCurveTo(659, 256, 662, 260);
-  ctx.moveTo(664, 264);
-  ctx.lineTo(669, 272);
-  ctx.lineTo(664, 277);
-  ctx.strokeStyle = 'rgba(36,20,10,0.6)';
-  ctx.lineWidth = 1.6;
+  ctx.moveTo(651, 258);
+  ctx.quadraticCurveTo(658, 256, 662, 259);
+  ctx.moveTo(654, 263);
+  ctx.lineTo(658, 264);
+  ctx.moveTo(665, 271);
+  ctx.lineTo(662, 272);
+  ctx.moveTo(659, 279);
+  ctx.lineTo(663, 279);
+  ctx.strokeStyle = 'rgba(36,20,10,0.65)';
+  ctx.lineWidth = 1.4;
   ctx.stroke();
+  // A day's stubble on the jaw.
+  ctx.beginPath();
+  ctx.moveTo(652, 283);
+  ctx.quadraticCurveTo(658, 286, 660, 289);
+  ctx.quadraticCurveTo(655, 292, 651, 291);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(34,22,14,0.4)';
+  ctx.fill();
   // Hood shadow falling across the left of the face.
   ctx.beginPath();
   ctx.moveTo(644, 244);
@@ -1490,7 +1577,36 @@ function paintKeeper(ctx, lit, t) {
   ctx.fill();
   ctx.restore();
 
-  // Brushwork on the oilskin: short warm and cold strokes, never a flat fill.
+  // The fist closed round the bail: three fingers over the iron hoop.
+  ctx.save();
+  ctx.translate(729, 433);
+  ctx.fillStyle = linear(ctx, -9, -7, 9, 9, [
+    [0, '#8a5c3c'],
+    [0.5, '#b07a52'],
+    [1, '#6b442e'],
+  ]);
+  rounded(ctx, -9, -6, 18, 13, 5);
+  ctx.fill();
+  for (const [fx, fy, fr] of [[-5, -3, 4.2], [0.5, -4, 4.4], [6, -3, 3.8]]) {
+    ellipse(ctx, fx, fy, fr, fr * 0.78);
+    ctx.fillStyle = linear(ctx, fx - 3, fy - 3, fx + 3, fy + 3, [
+      [0, '#c08a5e'],
+      [1, '#7a4f34'],
+    ]);
+    ctx.fill();
+  }
+  // Thumb tucked across the front of the grip.
+  ellipse(ctx, -2, 4, 7, 3.4);
+  ctx.fillStyle = '#a4714e';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-6, 7);
+  ctx.quadraticCurveTo(0, 9, 5, 7);
+  ctx.strokeStyle = 'rgba(48,28,16,0.5)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+
   for (let i = 0; i < 16; i++) {
     const x = range(rng, 594, 700);
     const y = range(rng, 316, 486);
@@ -1530,6 +1646,32 @@ function paintKeeper(ctx, lit, t) {
   ctx.strokeStyle = 'rgba(159,184,191,0.3)';
   ctx.lineWidth = 2;
   ctx.stroke();
+
+  // When the lamp catches, the lens throws a warm wash across his nearer side
+  // and the window keeps the far side cool.
+  if (lit) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(604, 300);
+    ctx.lineTo(678, 300);
+    ctx.bezierCurveTo(694, 380, 700, 440, 700, 492);
+    ctx.lineTo(588, 492);
+    ctx.bezierCurveTo(590, 430, 596, 370, 604, 300);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = radial(ctx, 830, 330, 20, 250, [
+      [0, 'rgba(255,238,186,0.36)'],
+      [0.45, 'rgba(255,214,150,0.16)'],
+      [1, 'rgba(255,214,150,0)'],
+    ]);
+    ctx.fillRect(560, 280, 200, 240);
+    ctx.fillStyle = linear(ctx, 578, 0, 704, 0, [
+      [0, 'rgba(8,24,30,0.24)'],
+      [0.55, 'rgba(8,24,30,0)'],
+    ]);
+    ctx.fillRect(560, 280, 200, 240);
+    ctx.restore();
+  }
 
   // Rain beads on the shoulders and hood.
   for (let i = 0; i < 8; i++) {
@@ -1640,31 +1782,27 @@ export function paintBeam(ctx, t) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
 
-  // Wide cone through the window, toward the Mercy.
-  ctx.beginPath();
-  ctx.moveTo(812, 322);
-  ctx.lineTo(40, 108);
-  ctx.lineTo(40, 500);
-  ctx.closePath();
-  ctx.fillStyle = linear(ctx, 820, 0, 40, 0, [
-    [0, `rgba(255,230,176,${0.24 * flicker})`],
-    [0.45, `rgba(255,230,176,${0.12 * flicker})`],
-    [1, 'rgba(255,230,176,0)'],
-  ]);
-  ctx.fill();
-
-  // Bright core, soft-edged and wide enough to read as a beam.
-  ctx.beginPath();
-  ctx.moveTo(816, 324);
-  ctx.lineTo(100, 220);
-  ctx.lineTo(100, 434);
-  ctx.closePath();
-  ctx.fillStyle = linear(ctx, 820, 0, 100, 0, [
-    [0, `rgba(255,245,208,${0.3 * flicker})`],
-    [0.4, `rgba(255,236,188,${0.15 * flicker})`],
-    [1, 'rgba(255,236,188,0)'],
-  ]);
-  ctx.fill();
+  // Wide cone through the window, toward the Mercy. Four nested wedges give
+  // the beam a soft cross-section instead of a flat paper triangle.
+  const layers = [
+    [70, 546, 0.05],
+    [122, 492, 0.07],
+    [176, 438, 0.085],
+    [228, 386, 0.11],
+  ];
+  for (const [y0, y1, a] of layers) {
+    ctx.beginPath();
+    ctx.moveTo(814, 332);
+    ctx.lineTo(30, y0);
+    ctx.lineTo(30, y1);
+    ctx.closePath();
+    ctx.fillStyle = linear(ctx, 814, 0, 30, 0, [
+      [0, `rgba(255,240,200,${a * flicker})`],
+      [0.5, `rgba(255,234,184,${a * 0.6 * flicker})`],
+      [1, 'rgba(255,234,184,0)'],
+    ]);
+    ctx.fill();
+  }
 
   // Light on the glass and the sea.
   ctx.fillStyle = radial(ctx, 270, 310, 20, 240, [

@@ -50,8 +50,8 @@ export function drawHotspots(ctx, state, t) {
     // Dark halo so a dashed amber ring reads on any paint.
     ctx.beginPath();
     ctx.arc(spot.x, spot.y, r, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(4,13,17,0.42)';
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = active ? 'rgba(4,13,17,0.6)' : 'rgba(4,13,17,0.42)';
+    ctx.lineWidth = 8;
     ctx.stroke();
 
     ctx.setLineDash([7, 7]);

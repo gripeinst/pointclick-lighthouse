@@ -6,7 +6,7 @@ export const VIEW = { width: 1280, height: 720 };
 export const HOTSPOTS = [
   { id: 'chest', label: 'CHEST', x: 195, y: 455, r: 56, hit: 82 },
   { id: 'logbook', label: 'LOGBOOK', x: 1085, y: 445, r: 50, hit: 74 },
-  { id: 'lens', label: 'LENS', x: 820, y: 350, r: 54, hit: 96 },
+  { id: 'lens', label: 'LENS', x: 820, y: 334, r: 76, hit: 96 },
 ];
 
 // Pocket slots: click or press 1 / 2. Each slot's centre is also its hit point.
