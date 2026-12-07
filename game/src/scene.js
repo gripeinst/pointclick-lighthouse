@@ -100,7 +100,7 @@ function paintWall(ctx, seed) {
   ]);
   ctx.fillRect(0, 0, W, 570);
   ctx.fillStyle = radial(ctx, 760, 350, 30, 300, [
-    [0, 'rgba(255,214,150,0.10)'],
+    [0, 'rgba(255,214,150,0.14)'],
     [1, 'rgba(255,214,150,0)'],
   ]);
   ctx.fillRect(420, 40, 680, 520);
@@ -1525,6 +1525,47 @@ function paintKeeper(ctx, lit, t) {
 }
 
 // ---------------------------------------------------------------- weather
+
+// Cool daylight falling off the window: two soft shafts across the boards.
+export function paintWindowShafts(ctx, t) {
+  const sway = Math.sin(t * 0.25) * 6;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [x0, x1, a] of [[116, 300, 0.045], [184, 420, 0.032], [250, 560, 0.02]]) {
+    ctx.beginPath();
+    ctx.moveTo(x0, 210);
+    ctx.lineTo(x1, 560);
+    ctx.lineTo(x1 + 150, 560);
+    ctx.lineTo(x0 + 60, 210);
+    ctx.closePath();
+    ctx.fillStyle = linear(ctx, x0, 210, x1, 560, [
+      [0, `rgba(166,204,208,${a})`],
+      [1, 'rgba(166,204,208,0)'],
+    ]);
+    ctx.save();
+    ctx.translate(sway, 0);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// A soft-light grade to bind the cool glass and the warm lantern.
+export function paintGrade(ctx) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'soft-light';
+  ctx.fillStyle = radial(ctx, 760, 430, 60, 520, [
+    [0, 'rgba(255,190,110,0.22)'],
+    [1, 'rgba(255,190,110,0)'],
+  ]);
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = radial(ctx, 240, 240, 40, 520, [
+    [0, 'rgba(120,180,190,0.3)'],
+    [1, 'rgba(120,180,190,0)'],
+  ]);
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
 
 export function paintWindowWeather(ctx, t, seed) {
   const rng = makeRng(seed + 909);

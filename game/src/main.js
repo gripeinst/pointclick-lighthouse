@@ -15,7 +15,9 @@ import {
   buildVignette,
   paintBeam,
   paintDust,
+  paintGrade,
   paintKeeperInto,
+  paintWindowShafts,
   paintWindowWeather,
 } from './scene.js';
 import {
@@ -159,9 +161,11 @@ function paint(t) {
 
   ctx.drawImage(room, 0, 0);
   paintWindowWeather(ctx, t, SEED);
+  paintWindowShafts(ctx, t);
   if (state.lit) paintBeam(ctx, t);
   paintKeeperInto(ctx, state, t);
   ctx.drawImage(vignette, 0, 0);
+  paintGrade(ctx);
   paintDust(ctx, t, SEED);
 
   drawHotspots(ctx, state, t);
