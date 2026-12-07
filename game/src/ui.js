@@ -2,6 +2,7 @@
 // keeper's dialogue panel, the pocket strip, the hint line, the win banner and
 // the title card. Every control is drawn, so the screenshots show the game.
 import { HOTSPOTS, ITEMS } from './state.js';
+import { linear } from './brush.js';
 
 const SERIF = "Georgia, 'Iowan Old Style', 'Times New Roman', serif";
 const SANS = "'Trebuchet MS', 'Segoe UI', sans-serif";
@@ -481,30 +482,38 @@ export function drawBanner(ctx, state, t) {
 export function drawTitle(ctx, state, t) {
   if (!state.title) return;
   ctx.save();
-  ctx.fillStyle = 'rgba(3,9,12,0.9)';
+  // The room drops almost to black: a card, not a paused game.
+  ctx.fillStyle = linear(ctx, 0, 0, 0, 720, [
+    [0, 'rgba(2,7,10,0.96)'],
+    [0.5, 'rgba(3,9,12,0.92)'],
+    [1, 'rgba(2,7,10,0.97)'],
+  ]);
   ctx.fillRect(0, 0, 1280, 720);
-  ctx.fillStyle = ctx.createRadialGradient(640, 340, 40, 640, 340, 520);
   const g = ctx.createRadialGradient(640, 340, 30, 640, 340, 540);
-  g.addColorStop(0, 'rgba(242,180,92,0.18)');
+  g.addColorStop(0, 'rgba(242,180,92,0.16)');
   g.addColorStop(1, 'rgba(242,180,92,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 1280, 720);
 
-  // A thin lighthouse beam motif behind the title.
+  // One slow shaft from where the lens stands, sweeping across the dark.
+  const sway = Math.sin(t * 0.22) * 0.05;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const x0 = 820;
+  const y0 = 334;
+  const spread = 146;
   ctx.beginPath();
-  ctx.moveTo(640, 250);
-  ctx.lineTo(250, 120);
-  ctx.lineTo(250, 380);
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(-60, y0 - spread + sway * 300);
+  ctx.lineTo(-60, y0 + spread + sway * 300);
   ctx.closePath();
-  ctx.fillStyle = 'rgba(255,217,160,0.07)';
+  ctx.fillStyle = linear(ctx, x0, 0, -60, 0, [
+    [0, 'rgba(255,222,160,0.16)'],
+    [0.55, 'rgba(255,214,150,0.06)'],
+    [1, 'rgba(255,214,150,0)'],
+  ]);
   ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(640, 250);
-  ctx.lineTo(1030, 120);
-  ctx.lineTo(1030, 380);
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(255,217,160,0.05)';
-  ctx.fill();
+  ctx.restore();
 
   ctx.textAlign = 'center';
   ctx.font = `600 13px ${SANS}`;

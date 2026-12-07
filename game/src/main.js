@@ -168,13 +168,19 @@ function paint(t) {
   paintGrade(ctx);
   paintDust(ctx, t, SEED);
 
+  // On the title card the room is a backdrop, not a game board: no rings,
+  // no pockets, no dialogue showing through the vignette.
+  if (state.title) {
+    drawTitle(ctx, state, t);
+    return;
+  }
+
   drawHotspots(ctx, state, t);
   drawHint(ctx, state);
   drawDialogue(ctx, state);
   drawInventory(ctx, state, t);
   drawBanner(ctx, state, t);
   drawTitle(ctx, state, t);
-
   if (state.selected) {
     const item = state.selected === 'oil' ? { x: 904, y: 620 } : { x: 1080, y: 620 };
     drawHandCursor(ctx, item.x - 4, item.y - 44, t);
